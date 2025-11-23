@@ -1,0 +1,18 @@
+[package]
+name = "ryuos-kernel"
+version = "0.1.0"
+authors = ["Dennis Dholaria <dennis@ryuos.org>"]
+edition = "2021"
+
+[dependencies]
+
+[lib]
+name = "ryuos_kernel"
+path = "src/lib_minimal.rs"
+
+[profile.dev]
+panic = "abort"
+
+[profile.release]
+panic = "abort"
+lto = true

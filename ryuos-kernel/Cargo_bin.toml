@@ -1,0 +1,10 @@
+[package]
+name = "ryuos-kernel"
+version = "0.1.0"
+authors = ["Dennis Dholaria <dennis@ryuos.org>"]
+edition = "2021"
+
+[lib]
+path = "src/main_minimal.rs"  # Use minimal as library to avoid lib.rs
+
+[dependencies]

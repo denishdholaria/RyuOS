@@ -1,0 +1,37 @@
+[package]
+name = "ryuos-kernel"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+bootloader_api = "0.11"
+spin = { workspace = true }
+bitflags = { workspace = true }
+ryuos-abi = { workspace = true }
+x86_64 = "0.15"
+uart_16550 = "0.3"
+pic8259 = "0.11"
+volatile = "0.5"
+lazy_static = { version = "1.4", features = ["spin_no_std"] }
+linked_list_allocator = "0.10"
+
+[dependencies.crossbeam-queue]
+version = "0.3"
+default-features = false
+features = ["alloc"]
+
+[dev-dependencies]
+# Test dependencies
+
+[profile.release]
+panic = "abort"
+
+# [[test]]
+# name = "should_panic"
+# harness = false
+
+# [[test]]
+# name = "basic_boot"
+# harness = false

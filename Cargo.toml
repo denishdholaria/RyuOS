@@ -1,0 +1,51 @@
+[workspace]
+resolver = "2"
+members = [
+    "ryuos-kernel",
+    "ryuos-abi",
+    # "ryuos-std",
+    # "ryuos-userspace/initd",
+    # "ryuos-userspace/logd",
+    # "ryuos-userspace/fsd",
+    # "ryuos-userspace/netd",
+    # "ryuos-userspace/clusterd",
+    # "ryuos-userspace/sandboxd",
+    # "ryuos-userspace/aicore",
+    # "ryu-runtime",
+    # "ryuctl",
+]
+
+[workspace.package]
+version = "0.1.0"
+authors = ["Dennis Dholaria <dennis@ryuos.org>"]
+edition = "2021"
+license = "Apache-2.0"
+repository = "https://github.com/ryuos/ryuos"
+
+[workspace.dependencies]
+# Shared dependencies across workspace
+ryuos-abi = { path = "ryuos-abi" }
+# ryuos-std = { path = "ryuos-std" }
+
+# Common no_std dependencies
+spin = "0.9"
+bitflags = "2.4"
+
+# Serialization
+serde = { version = "1.0", default-features = false, features = ["derive"] }
+serde_json = { version = "1.0", default-features = false, features = ["alloc"] }
+
+# Async runtime (userspace services)
+tokio = { version = "1", features = ["full"] }
+
+# CLI tooling
+clap = { version = "4.4", features = ["derive"] }
+
+[profile.dev]
+panic = "abort"
+
+[profile.release]
+panic = "abort"
+lto = true
+codegen-units = 1
+opt-level = 3

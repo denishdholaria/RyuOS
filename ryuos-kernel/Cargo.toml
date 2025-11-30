@@ -3,6 +3,7 @@ name = "ryuos-kernel"
 version = "0.1.0"
 authors = ["Denish Dholaria <dennis@ryuos.org>"]
 edition = "2021"
+license = "MIT OR Apache-2.0"
 
 [dependencies]
 x86_64 = "0.15"

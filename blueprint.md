@@ -1,13 +1,3 @@
-# RyuOS Blueprint — High Level
-
-**File:** RyuOS-blueprint.md  
-**Version:** Draft v0.3 — November 23, 2025  
-**Authors:** Dennis (Denish Dholaria) + RyuOS Architecture Team
-
----
-
-## Executive Summary
-
 RyuOS is a Rust-first operating system designed for the era of **local-first AI**, **zero-trust security**, and **distributed, cloudless computing**. This document provides a comprehensive blueprint to guide engineering, product, and AI-prototyping efforts.
 
 **Core Objectives:** Deliver a minimal but extensible OS kernel and system stack demonstrating:

@@ -2,7 +2,7 @@
 
 **Status**: Accepted  
 **Date**: 2025-11-23  
-**Authors**: Dennis Dholaria, RyuOS Team
+**Authors**: Denish Dholaria, RyuOS Team
 
 ## Context
 

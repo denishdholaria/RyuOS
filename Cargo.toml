@@ -17,7 +17,7 @@ exclude = ["ryuos-kernel"]  # Standalone for now
 
 [workspace.package]
 version = "0.1.0"
-authors = ["Dennis Dholaria <dennis@ryuos.org>"]
+authors = ["Denish Dholaria <dennis@ryuos.org>"]
 edition = "2021"
 license = "Apache-2.0"
 repository = "https://github.com/ryuos/ryuos"

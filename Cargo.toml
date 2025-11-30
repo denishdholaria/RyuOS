@@ -1,7 +1,6 @@
 [workspace]
 resolver = "2"
 members = [
-    "ryuos-kernel",
     "ryuos-abi",
     # "ryuos-std",
     # "ryuos-userspace/initd",
@@ -14,6 +13,7 @@ members = [
     # "ryu-runtime",
     # "ryuctl",
 ]
+exclude = ["ryuos-kernel"]  # Standalone for now
 
 [workspace.package]
 version = "0.1.0"

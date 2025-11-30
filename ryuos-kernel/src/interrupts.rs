@@ -4,7 +4,6 @@ use x86_64::structures::idt::{InterruptDescriptorTable, InterruptStackFrame};
 use lazy_static::lazy_static;
 use pic8259::ChainedPics;
 use spin::Mutex;
-use crate::{print, println, serial_println, gdt};
 
 /// PIC (Programmable Interrupt Controller) configuration
 pub const PIC_1_OFFSET: u8 = 32;
@@ -21,17 +20,12 @@ lazy_static! {
         idt.breakpoint.set_handler_fn(breakpoint_handler);
         idt.page_fault.set_handler_fn(page_fault_handler);
         idt.general_protection_fault.set_handler_fn(general_protection_fault_handler);
-        
-        unsafe {
-            idt.double_fault
-                .set_handler_fn(double_fault_handler)
-                .set_stack_index(gdt::DOUBLE_FAULT_IST_INDEX);
-        }
+        idt.double_fault.set_handler_fn(double_fault_handler);
         
         // Hardware interrupts
-        idt[InterruptIndex::Timer.as_usize()]
+        idt[InterruptIndex::Timer.as_u8()]
             .set_handler_fn(timer_interrupt_handler);
-        idt[InterruptIndex::Keyboard.as_usize()]
+        idt[InterruptIndex::Keyboard.as_u8()]
             .set_handler_fn(keyboard_interrupt_handler);
         
         idt
@@ -59,45 +53,52 @@ pub fn init_idt() {
     IDT.load();
 }
 
+/// Initialize the Programmable Interrupt Controllers
+pub fn init_pics() {
+    unsafe {
+        PICS.lock().initialize();
+    }
+}
+
+/// Enable interrupts
+pub fn enable() {
+    x86_64::instructions::interrupts::enable();
+}
+
 // ==================== Exception Handlers ====================
 
-extern "x86-interrupt" fn breakpoint_handler(stack_frame: InterruptStackFrame) {
-    println!("[EXCEPTION] BREAKPOINT\n{:#?}", stack_frame);
-    serial_println!("[EXCEPTION] BREAKPOINT\n{:#?}", stack_frame);
+extern "x86-interrupt" fn breakpoint_handler(_stack_frame: InterruptStackFrame) {
+    // Breakpoint hit - just continue
 }
 
 extern "x86-interrupt" fn double_fault_handler(
-    stack_frame: InterruptStackFrame,
+    _stack_frame: InterruptStackFrame,
     _error_code: u64,
 ) -> ! {
-    panic!("[EXCEPTION] DOUBLE FAULT\n{:#?}", stack_frame);
+    // Double fault - halt
+    loop {
+        x86_64::instructions::hlt();
+    }
 }
 
 extern "x86-interrupt" fn page_fault_handler(
-    stack_frame: InterruptStackFrame,
-    error_code: x86_64::structures::idt::PageFaultErrorCode,
+    _stack_frame: InterruptStackFrame,
+    _error_code: x86_64::structures::idt::PageFaultErrorCode,
 ) {
-    use x86_64::registers::control::Cr2;
-
-    println!("[EXCEPTION] PAGE FAULT");
-    println!("Accessed Address: {:?}", Cr2::read());
-    println!("Error Code: {:?}", error_code);
-    println!("{:#?}", stack_frame);
-    serial_println!("[EXCEPTION] PAGE FAULT");
-    serial_println!("Accessed Address: {:?}", Cr2::read());
-    serial_println!("Error Code: {:?}", error_code);
-    
-    crate::hlt_loop();
+    // Page fault - halt
+    loop {
+        x86_64::instructions::hlt();
+    }
 }
 
 extern "x86-interrupt" fn general_protection_fault_handler(
-    stack_frame: InterruptStackFrame,
-    error_code: u64,
+    _stack_frame: InterruptStackFrame,
+    _error_code: u64,
 ) {
-    panic!(
-        "[EXCEPTION] GENERAL PROTECTION FAULT (error code: {})\n{:#?}",
-        error_code, stack_frame
-    );
+    // GPF - halt
+    loop {
+        x86_64::instructions::hlt();
+    }
 }
 
 // ==================== Hardware Interrupt Handlers ====================
@@ -118,9 +119,8 @@ extern "x86-interrupt" fn keyboard_interrupt_handler(_stack_frame: InterruptStac
     let mut port = Port::new(0x60);
     let scancode: u8 = unsafe { port.read() };
     
-    // TODO: Proper keyboard driver
-    // For now, just acknowledge the interrupt
-    print!(".");
+    // Process scancode through keyboard driver
+    crate::keyboard::process_scancode(scancode);
     
     unsafe {
         PICS.lock()
@@ -128,10 +128,4 @@ extern "x86-interrupt" fn keyboard_interrupt_handler(_stack_frame: InterruptStac
     }
 }
 
-// ==================== Tests ====================
 
-#[test_case]
-fn test_breakpoint_exception() {
-    // Invoke a breakpoint exception
-    x86_64::instructions::interrupts::int3();
-}

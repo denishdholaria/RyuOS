@@ -5,10 +5,10 @@ authors = ["Dennis Dholaria <dennis@ryuos.org>"]
 edition = "2021"
 
 [dependencies]
-
-[lib]
-name = "ryuos_kernel"
-path = "src/lib_minimal.rs"
+x86_64 = "0.15"
+pic8259 = "0.11"
+spin = "0.9"
+lazy_static = { version = "1.4", features = ["spin_no_std"] }
 
 [profile.dev]
 panic = "abort"

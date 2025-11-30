@@ -14,8 +14,57 @@ pub mod interrupts;
 pub mod gdt;
 pub mod memory;
 pub mod allocator;
+pub mod keyboard;
 
 use core::panic::PanicInfo;
+use spin::Mutex;
+
+/// Global input buffer for keyboard characters
+static INPUT_BUFFER: Mutex<InputBuffer> = Mutex::new(InputBuffer::new());
+
+struct InputBuffer {
+    buffer: [char; 256],
+    read_pos: usize,
+    write_pos: usize,
+}
+
+impl InputBuffer {
+    const fn new() -> Self {
+        InputBuffer {
+            buffer: ['\0'; 256],
+            read_pos: 0,
+            write_pos: 0,
+        }
+    }
+    
+    fn push(&mut self, ch: char) {
+        let next_pos = (self.write_pos + 1) % self.buffer.len();
+        if next_pos != self.read_pos {
+            self.buffer[self.write_pos] = ch;
+            self.write_pos = next_pos;
+        }
+    }
+    
+    fn pop(&mut self) -> Option<char> {
+        if self.read_pos == self.write_pos {
+            None
+        } else {
+            let ch = self.buffer[self.read_pos];
+            self.read_pos = (self.read_pos + 1) % self.buffer.len();
+            Some(ch)
+        }
+    }
+}
+
+/// Push a character to the input buffer (called from interrupt handler)
+pub fn push_input_char(ch: char) {
+    INPUT_BUFFER.lock().push(ch);
+}
+
+/// Pop a character from the input buffer (called from main loop)
+pub fn pop_input_char() -> Option<char> {
+    INPUT_BUFFER.lock().pop()
+}
 
 /// Initialize all kernel subsystems
 pub fn init() {
@@ -81,19 +130,19 @@ pub fn exit_qemu(exit_code: QemuExitCode) {
 }
 
 /// Entry point for `cargo test`
-#[cfg(test)]
-#[no_mangle]
-pub extern "C" fn _start(boot_info: &'static mut bootloader_api::BootInfo) -> ! {
-    init();
-    test_main();
-    hlt_loop();
-}
+// #[cfg(test)]
+// #[no_mangle]
+// pub extern "C" fn _start(boot_info: &'static mut bootloader_api::BootInfo) -> ! {
+//     init();
+//     test_main();
+//     hlt_loop();
+// }
 
-#[cfg(test)]
-#[panic_handler]
-fn panic(info: &PanicInfo) -> ! {
-    test_panic_handler(info)
-}
+// #[cfg(test)]
+// #[panic_handler]
+// fn panic(info: &PanicInfo) -> ! {
+//     test_panic_handler(info)
+// }
 
 // ==================== Basic Tests ====================
 

@@ -163,6 +163,7 @@ Before submitting a PR:
 - **[Blueprint](./blueprint.md)**: High-level vision and architecture
 - **[Development Guide](./DEVELOPMENT.md)**: Getting started for contributors
 - **[ADRs](./docs/adr/)**: Architecture decision records
+- **[ADR-003](./docs/adr/ADR-003-autonomous-improvement-protocol.md)**: Autonomous improvement protocol
 - **[API Docs](./docs/api/)**: API reference documentation
 
 ## Roadmap

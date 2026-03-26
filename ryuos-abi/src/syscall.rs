@@ -8,25 +8,25 @@ pub enum Syscall {
     YieldCPU = 0,
     Exit = 1,
     Spawn = 2,
-    
+
     // IPC
     IPCSend = 3,
     IPCRecv = 4,
     IPCCreateChannel = 10,
-    
+
     // Memory Management
     MapMemory = 5,
     UnmapMemory = 6,
-    
+
     // Capability Management
     CapGrant = 11,
     CapRevoke = 12,
     CapList = 13,
-    
+
     // Node Identity
     GetNodeID = 14,
     GetProcessID = 15,
-    
+
     // Time & Synchronization
     GetTimestamp = 16,
     Sleep = 17,
@@ -95,25 +95,27 @@ pub fn yield_cpu() {
 }
 
 /// Exit current process
-pub fn exit(code: i32) -> ! {
+pub fn exit(_code: i32) -> ! {
     // TODO: Invoke actual syscall
-    loop {}
+    loop {
+        core::hint::spin_loop();
+    }
 }
 
 /// Spawn a new process
-pub fn spawn(image: &[u8], args: &[&str], caps: &[super::CapabilityID]) -> SyscallResult<u32> {
+pub fn spawn(_image: &[u8], _args: &[&str], _caps: &[super::CapabilityID]) -> SyscallResult<u32> {
     // TODO: Invoke actual syscall
     Err(SyscallError::InvalidSyscall)
 }
 
 /// Send IPC message
-pub fn ipc_send(dest: super::CapabilityID, msg: &[u8]) -> SyscallResult<()> {
+pub fn ipc_send(_dest: super::CapabilityID, _msg: &[u8]) -> SyscallResult<()> {
     // TODO: Invoke actual syscall
     Err(SyscallError::InvalidSyscall)
 }
 
 /// Receive IPC message
-pub fn ipc_recv(src: super::CapabilityID, buf: &mut [u8]) -> SyscallResult<usize> {
+pub fn ipc_recv(_src: super::CapabilityID, _buf: &mut [u8]) -> SyscallResult<usize> {
     // TODO: Invoke actual syscall
     Err(SyscallError::InvalidSyscall)
 }

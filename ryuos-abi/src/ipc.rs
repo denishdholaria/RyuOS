@@ -12,27 +12,27 @@ pub type ProcessID = u32;
 ///
 /// All IPC communication uses this binary envelope format for
 /// consistency and version compatibility.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[repr(C)]
 pub struct IPCMessage {
     /// Protocol version for forward compatibility
     pub version: u8,
-    
+
     /// Message type/kind
     pub kind: MessageKind,
-    
+
     /// Source process ID
     pub from: ProcessID,
-    
+
     /// Destination process ID or service ID
     pub to: ProcessID,
-    
+
     /// Control flags
     pub flags: IPCFlags,
-    
+
     /// Payload data
     pub payload: [u8; MAX_PAYLOAD_SIZE],
-    
+
     /// Actual payload length in bytes
     pub payload_len: u32,
 }
@@ -62,7 +62,7 @@ impl IPCMessage {
         if data.len() > MAX_PAYLOAD_SIZE {
             return Err(IPCError::PayloadTooLarge);
         }
-        
+
         self.payload[..data.len()].copy_from_slice(data);
         self.payload_len = data.len() as u32;
         Ok(())
@@ -83,7 +83,7 @@ impl IPCMessage {
         if bytes.len() != core::mem::size_of::<Self>() {
             return Err(IPCError::InvalidMessageSize);
         }
-        
+
         unsafe {
             let msg: Self = core::ptr::read(bytes.as_ptr() as *const _);
             if msg.version != IPC_VERSION {
@@ -165,7 +165,7 @@ mod tests {
     fn test_payload_set_get() {
         let mut msg = IPCMessage::new(MessageKind::Request, 1, 2);
         let data = b"Hello, RyuOS!";
-        
+
         msg.set_payload(data).unwrap();
         assert_eq!(msg.payload(), data);
         assert_eq!(msg.payload_len, data.len() as u32);
@@ -175,10 +175,10 @@ mod tests {
     fn test_serialization_roundtrip() {
         let mut msg = IPCMessage::new(MessageKind::Response, 42, 137);
         msg.set_payload(b"Test data").unwrap();
-        
+
         let bytes = msg.serialize();
         let deserialized = IPCMessage::deserialize(&bytes).unwrap();
-        
+
         assert_eq!(msg, deserialized);
     }
 }

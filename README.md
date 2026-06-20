@@ -2,8 +2,6 @@
 
 **A Rust-first operating system for the era of local-first AI, zero-trust security, and distributed cloudless computing.**
 
-> *Jay Shri Ganeshay Namo Namah!* 🙏
-
 ## Overview
 
 RyuOS is a microkernel-based operating system built from the ground up with three core principles:
